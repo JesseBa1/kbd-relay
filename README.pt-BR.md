@@ -29,11 +29,11 @@ Nada é instalado no Windows — só o PowerShell, que já vem com o sistema. Um
 
 ---
 
-# 1. Requisitos
+# Requisitos
 
 > Esta é a seção mais importante. Se faltar qualquer item, não funciona.
 
-## 1.1 Lado macOS
+## Lado macOS
 
 | Item | Requisito | Observação |
 |---|---|---|
@@ -44,7 +44,7 @@ Nada é instalado no Windows — só o PowerShell, que já vem com o sistema. Um
 | Permissão ② | **Rede local** (macOS 15+) | Veja a armadilha abaixo |
 | Rede | Alcançar o PC com Windows | **Tailscale fortemente recomendado** |
 
-## 1.2 Lado Windows
+## Lado Windows
 
 | Item | Requisito | Observação |
 |---|---|---|
@@ -56,7 +56,7 @@ Nada é instalado no Windows — só o PowerShell, que já vem com o sistema. Um
 | Sessão | **É preciso estar logado na área de trabalho** | A tarefa dispara no logon; tela bloqueada não basta |
 | Antivírus | Liberar PowerShell e UDP 45789 | Alguns suítes bloqueiam |
 
-## 1.3 Rede
+## Rede
 
 | Item | Requisito |
 |---|---|
@@ -65,7 +65,7 @@ Nada é instalado no Windows — só o PowerShell, que já vem com o sistema. Um
 | Latência | Medido: média 2,4 ms (mín. 1,9 / máx. 5,3); picos de 10–16 ms no Wi-Fi são inofensivos para digitação |
 | Banda | 8 bytes por evento — cerca de 1 KB/s com o mouse na velocidade máxima |
 
-## 1.4 ⚠️ A armadilha da "Rede local" no macOS 15
+## ⚠️ A armadilha da "Rede local" no macOS 15
 
 O macOS 15 introduziu um **interruptor de privacidade de Rede local** com um comportamento difícil de diagnosticar sozinho:
 
@@ -91,7 +91,7 @@ obrigatório para a configuração padrão (em segundo plano).**
 > Executar manualmente no terminal (`./run.command`) normalmente evita isso, pois a permissão
 > fica atribuída ao terminal. Ainda assim, recomenda-se usar o endereço do Tailscale em tudo.
 
-## 1.5 Checklist antes de instalar
+## Checklist antes de instalar
 
 ```
 Mac
@@ -111,7 +111,7 @@ Rede
 
 ---
 
-# 2. Instalação
+# Instalação
 
 ## Passo 1 — Windows (faça primeiro, ~2 minutos)
 
@@ -152,7 +152,7 @@ Ao ver `✅ 服务已就绪`, está pronto.
 
 ---
 
-# 3. Uso
+# Uso
 
 Pressione **`⌃⌥Space`**:
 
@@ -193,7 +193,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 
 ---
 
-# 4. Limitações conhecidas
+# Limitações conhecidas
 
 | Limitação | Observação |
 |---|---|
@@ -206,7 +206,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 
 ---
 
-# 5. Solução de problemas
+# Solução de problemas
 
 | Sintoma | Causa / solução |
 |---|---|
@@ -237,7 +237,7 @@ log show --last 10m --style compact --info 2>/dev/null | grep -i "kbdsend"
 
 ---
 
-# 6. Desinstalação
+# Desinstalação
 
 ## Mac
 
@@ -251,7 +251,7 @@ Dê duplo clique em `uninstall-autostart.bat` e apague a pasta `%LOCALAPPDATA%\K
 
 ---
 
-# 7. Estrutura do repositório
+# Estrutura do repositório
 
 ```
 kbd-relay/
@@ -287,7 +287,7 @@ Veja [`docs/protocol.md`](docs/protocol.md) para o formato.
 
 ---
 
-# 8. Contribuidores
+# Contribuidores
 
 | | Contribuição |
 |---|---|
@@ -297,6 +297,6 @@ Veja [`docs/protocol.md`](docs/protocol.md) para o formato.
 
 ---
 
-# 9. Licença
+# Licença
 
 [MIT](LICENSE)

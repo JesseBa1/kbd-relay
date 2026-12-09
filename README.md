@@ -29,11 +29,11 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 
 ---
 
-# 一、环境要求
+# 环境要求
 
 > 这一节是这份文档最重要的部分。缺任何一项都跑不通，请逐条对照。
 
-## 1. Mac 端
+## Mac 端
 
 | 项 | 要求 | 说明 |
 |---|---|---|
@@ -44,7 +44,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 | 权限 ② | **本地网络**（macOS 15+） | 见下方「必读的坑」 |
 | 网络 | 与 Windows 互通 | **推荐装 Tailscale**，见下 |
 
-## 2. Windows 端
+## Windows 端
 
 | 项 | 要求 | 说明 |
 |---|---|---|
@@ -56,7 +56,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 | 登录状态 | **必须登录进桌面** | 计划任务是「登录时」触发，停在锁屏不会启动 |
 | 杀毒软件 | 放行 PowerShell 与 UDP 45789 | 某些安全软件会拦 |
 
-## 3. 网络
+## 网络
 
 | 项 | 要求 |
 |---|---|
@@ -65,7 +65,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 | 延迟 | 同网实测 avg 2.4ms（min 1.9 / max 5.3）；WiFi 偶发 10–16ms 抖动，不影响打字 |
 | 带宽 | 每个事件 8 字节，鼠标满速也就 ~1KB/s |
 
-## 4. ⚠️ 必读的坑：macOS 15 的「本地网络」
+## ⚠️ 必读的坑：macOS 15 的「本地网络」
 
 macOS 15 引入了**本地网络隐私开关**，它有一个很难自己查出来的行为：
 
@@ -89,7 +89,7 @@ utun 接口的流量不被判定为「本地网络」，因此不受该开关限
 > 手动模式（在终端里跑 `./run.command`）通常不受这个限制，因为权限记在终端名下；
 > 但为了不踩坑，建议统一用 Tailscale 地址。
 
-## 5. 环境自检清单
+## 环境自检清单
 
 装之前先勾一遍：
 
@@ -111,7 +111,7 @@ Windows
 
 ---
 
-# 二、安装
+# 安装
 
 ## 第 1 步：Windows（先装，2 分钟）
 
@@ -151,7 +151,7 @@ cd mac
 
 ---
 
-# 三、使用
+# 使用
 
 按 **`⌃⌥Space`** 切换：
 
@@ -192,7 +192,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 
 ---
 
-# 四、已知限制
+# 已知限制
 
 | 限制 | 说明 |
 |---|---|
@@ -205,7 +205,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 
 ---
 
-# 五、排错
+# 排错
 
 | 现象 | 原因 / 处理 |
 |---|---|
@@ -236,7 +236,7 @@ log show --last 10m --style compact --info 2>/dev/null | grep -i "kbdsend"
 
 ---
 
-# 六、卸载
+# 卸载
 
 ## Mac
 
@@ -250,7 +250,7 @@ cd mac && ./uninstall-mac.sh
 
 ---
 
-# 七、仓库结构
+# 仓库结构
 
 ```
 kbd-relay/
@@ -284,7 +284,7 @@ kbd-relay/
 
 ---
 
-# 八、Contributors
+# Contributors
 
 | | 贡献 |
 |---|---|
@@ -294,6 +294,6 @@ kbd-relay/
 
 ---
 
-# 九、License
+# License
 
 [MIT](LICENSE)

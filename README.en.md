@@ -29,11 +29,11 @@ Nothing gets installed on Windows — only PowerShell, which ships with the OS. 
 
 ---
 
-# 1. Requirements
+# Requirements
 
 > This is the most important section. If anything here is missing, it will not work.
 
-## 1.1 macOS side
+## macOS side
 
 | Item | Requirement | Notes |
 |---|---|---|
@@ -44,7 +44,7 @@ Nothing gets installed on Windows — only PowerShell, which ships with the OS. 
 | Permission ② | **Local Network** (macOS 15+) | See the gotcha below |
 | Network | Must reach the Windows PC | **Tailscale strongly recommended** |
 
-## 1.2 Windows side
+## Windows side
 
 | Item | Requirement | Notes |
 |---|---|---|
@@ -56,7 +56,7 @@ Nothing gets installed on Windows — only PowerShell, which ships with the OS. 
 | Session | **Must log in to the desktop** | The task triggers at logon; a locked screen is not enough |
 | Antivirus | Allow PowerShell and UDP 45789 | Some suites block them |
 
-## 1.3 Network
+## Network
 
 | Item | Requirement |
 |---|---|
@@ -65,7 +65,7 @@ Nothing gets installed on Windows — only PowerShell, which ships with the OS. 
 | Latency | Measured avg 2.4 ms (min 1.9 / max 5.3); Wi-Fi occasionally spikes to 10–16 ms, harmless for typing |
 | Bandwidth | 8 bytes per event — about 1 KB/s at full mouse speed |
 
-## 1.4 ⚠️ The macOS 15 "Local Network" gotcha
+## ⚠️ The macOS 15 "Local Network" gotcha
 
 macOS 15 introduced a **Local Network privacy switch** with a behaviour that is very hard to diagnose on your own:
 
@@ -91,7 +91,7 @@ prerequisite for the default (background) setup.**
 > Running manually in a terminal (`./run.command`) usually avoids this, because the permission is
 > attributed to the terminal. Using the Tailscale address everywhere is still recommended.
 
-## 1.5 Pre-flight checklist
+## Pre-flight checklist
 
 ```
 Mac
@@ -111,7 +111,7 @@ Network
 
 ---
 
-# 2. Installation
+# Installation
 
 ## Step 1 — Windows (do this first, ~2 minutes)
 
@@ -153,7 +153,7 @@ When you see `✅ 服务已就绪`, you are done.
 
 ---
 
-# 3. Usage
+# Usage
 
 Press **`⌃⌥Space`**:
 
@@ -194,7 +194,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 
 ---
 
-# 4. Known limitations
+# Known limitations
 
 | Limitation | Notes |
 |---|---|
@@ -207,7 +207,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 
 ---
 
-# 5. Troubleshooting
+# Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
@@ -238,7 +238,7 @@ log show --last 10m --style compact --info 2>/dev/null | grep -i "kbdsend"
 
 ---
 
-# 6. Uninstall
+# Uninstall
 
 ## Mac
 
@@ -252,7 +252,7 @@ Double-click `uninstall-autostart.bat`, then delete `%LOCALAPPDATA%\KbdRelay`.
 
 ---
 
-# 7. Repository layout
+# Repository layout
 
 ```
 kbd-relay/
@@ -288,7 +288,7 @@ See [`docs/protocol.md`](docs/protocol.md) for the wire format.
 
 ---
 
-# 8. Contributors
+# Contributors
 
 | | Contribution |
 |---|---|
@@ -298,6 +298,6 @@ See [`docs/protocol.md`](docs/protocol.md) for the wire format.
 
 ---
 
-# 9. License
+# License
 
 [MIT](LICENSE)
