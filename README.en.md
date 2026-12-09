@@ -42,7 +42,7 @@ Nothing gets installed on Windows — only PowerShell, which ships with the OS. 
 | Toolchain | **Xcode Command Line Tools** | Needed only to compile: `xcode-select --install` |
 | Permission ① | **Accessibility** | Required to capture global key events. Without it the toggle works but nothing is typed |
 | Permission ② | **Local Network** (macOS 15+) | See the gotcha below |
-| Network | Must reach the Windows PC | **Tailscale strongly recommended** |
+| Network | Must reach the Windows PC | **Tailscale required** — [download](https://tailscale.com/download) |
 
 ## Windows side
 
@@ -113,14 +113,45 @@ Network
 
 # Installation
 
-## Step 1 — Windows (do this first, ~2 minutes)
+Four things, in order — about 10 minutes in total:
 
-1. Put these files from `win/` in one folder:
-   `kbdrecv.ps1`, `install-autostart.bat`, `uninstall-autostart.bat`,
-   `launch-hidden.vbs`, `start-receiver.bat`
-2. **Double-click `install-autostart.bat`**
-3. At the UAC prompt click **Yes**
-4. Success looks like:
+**Install Tailscale (both machines) → Install the Windows side → Prepare the Mac → Grant permissions**
+
+---
+
+## Install Tailscale on both machines
+
+Official download page: **https://tailscale.com/download**
+
+| Machine | Download | Done when |
+|---|---|---|
+| **Mac** | macOS build (`.pkg`) | Double-click, install, the Tailscale icon appears in the menu bar, sign in with Google / Microsoft / email |
+| **Windows** | Windows build (`.exe`) | Double-click, install, **sign in with the same account** |
+
+Verify on the Mac:
+
+```bash
+tailscale status
+```
+
+If the Windows machine shows up (some hostname), you are good.
+**Write down the `100.x.y.z` address at the start of that line** — you need it in the next steps.
+
+> **Why it is required**: the macOS 15 "Local Network" privacy switch blocks background processes
+> from reaching `192.168.x.x`, while the Tailscale `100.x` address is unaffected.
+> See the "Requirements" section for details.
+
+---
+
+## Install the Windows side
+
+1. Open the releases page: **https://github.com/JesseBa1/kbd-relay/releases/latest**
+2. Download **`kbd-relay-win.zip`**
+3. Copy the zip to the Windows PC (WeChat file transfer, USB drive, shared folder — anything)
+4. On Windows **right-click the zip → Extract All**
+5. Open the extracted folder and **double-click `install-autostart.bat`**
+6. At the UAC prompt click **Yes**
+7. Success looks like this:
 
 ```
 Verified: receiver is listening on udp/45789
@@ -128,30 +159,87 @@ Verified: receiver is listening on udp/45789
 Done.
 ```
 
-It copies the program to `%LOCALAPPDATA%\KbdRelay\`, adds a UDP 45789 firewall rule, creates a
-"at logon / highest privileges" scheduled task, and starts it once.
-
-Log: `%LOCALAPPDATA%\KbdRelay\kbdrecv.log`
-
-## Step 2 — Mac (~2 minutes)
-
-```bash
-cd mac
-./install-mac.sh 100.x.y.z        # the Windows PC's Tailscale address
-```
-
-The script compiles, installs two LaunchAgents, and tells you what is still missing.
-
-On the first run, open **System Settings › Privacy & Security › Accessibility** and tick **kbdsend**
-(if it is not listed, click `+` and press `⌘⇧G` to paste the full path to `kbdsend`), then run the
-script again.
-
-When you see `✅ 服务已就绪`, you are done.
-
-> ⚠️ **Never recompile afterwards.** The TCC grant is bound to the binary; rebuilding invalidates it
-> and you have to tick the permission again.
+That is the whole Windows side: it starts at every logon, no UAC, no console window.
 
 ---
+
+## Prepare the Mac (once only)
+
+### Install the Xcode Command Line Tools
+
+1. Press `⌘Space`, type **Terminal**, press Enter
+2. Paste this and press Enter:
+
+```bash
+xcode-select --install
+```
+
+3. Click **Install** in the dialog and wait a few minutes
+4. Verify — this should print a path:
+
+```bash
+xcode-select -p
+```
+
+### Download the project
+
+**Option A (recommended, a few clicks)**
+
+1. Open **https://github.com/JesseBa1/kbd-relay**
+2. Click the green **Code** button → **Download ZIP**
+3. Double-click the downloaded zip; it extracts into your Downloads folder
+
+**Option B (if you use git)**
+
+```bash
+git clone https://github.com/JesseBa1/kbd-relay.git
+```
+
+### Run the installer
+
+1. In Terminal, go into the `mac` folder. **Easiest way**: type `cd ` (with a trailing space),
+   then **drag the `mac` folder into the Terminal window** — the path fills itself in — press Enter
+2. Paste this, replacing `100.x.y.z` with the address from the Tailscale step:
+
+```bash
+./install-mac.sh 100.x.y.z
+```
+
+3. If you get `Permission denied`, run this once and try again:
+
+```bash
+chmod +x install-mac.sh build.sh run.command toggle-sound.sh uninstall-mac.sh
+```
+
+---
+
+## Grant the Accessibility permission (without it nothing is captured)
+
+1. The script tells you the permission is missing. Open **System Settings › Privacy & Security › Accessibility**
+2. Find **kbdsend** in the list and switch it on (password or Touch ID required)
+3. **Not in the list?** Click `+`, press `⌘⇧G`, paste the full path to `kbdsend` printed by the script, click Open
+4. Back in Terminal, **run the installer again**:
+
+```bash
+./install-mac.sh 100.x.y.z
+```
+
+When you see `✅ 服务已就绪` you are done.
+
+> ⚠️ **Do not run `build.sh` afterwards.** The Accessibility grant is bound to the binary;
+> rebuilding invalidates it and you have to tick it again.
+
+---
+
+## After installation
+
+```bash
+launchctl list | grep kbdsend
+```
+
+You should see both `com.local.kbdsend` and `com.local.kbdsend.sound`.
+Then press **`⌃⌥Space`** on the Mac to take over Windows.
+
 
 # Usage
 

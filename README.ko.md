@@ -42,7 +42,7 @@ Windows 쪽에는 아무것도 설치하지 않습니다. 운영체제에 기본
 | 도구 | **Xcode Command Line Tools** | 컴파일할 때만 필요: `xcode-select --install` |
 | 권한 ① | **손쉬운 사용(Accessibility)** | 전역 키 이벤트 캡처에 필수. 없으면 "전환은 되는데 입력이 안 됨" |
 | 권한 ② | **로컬 네트워크** (macOS 15 이상) | 아래 주의 사항 참고 |
-| 네트워크 | Windows PC에 도달 가능해야 함 | **Tailscale 사용을 강력 권장** |
+| 네트워크 | Windows PC에 도달 가능해야 함 | **Tailscale 필수** — [다운로드](https://tailscale.com/download) |
 
 ## Windows 쪽
 
@@ -112,14 +112,45 @@ Windows
 
 # 설치
 
-## 1단계 — Windows (먼저, 약 2분)
+할 일은 네 가지, 순서대로 하면 총 10분 정도입니다:
 
-1. `win/`의 다음 파일을 같은 폴더에 둡니다:
-   `kbdrecv.ps1`, `install-autostart.bat`, `uninstall-autostart.bat`,
-   `launch-hidden.vbs`, `start-receiver.bat`
-2. **`install-autostart.bat` 더블 클릭**
-3. UAC 창에서 **예**
-4. 아래 두 줄이 나오면 성공입니다:
+**Tailscale 설치(양쪽) → Windows 쪽 설치 → Mac 준비 → 권한 부여**
+
+---
+
+## 양쪽 컴퓨터에 Tailscale 설치
+
+공식 다운로드 페이지: **https://tailscale.com/download**
+
+| 컴퓨터 | 받을 것 | 완료 기준 |
+|---|---|---|
+| **Mac** | macOS 버전 (`.pkg`) | 더블 클릭해 설치 → 메뉴 막대에 Tailscale 아이콘 → Google / Microsoft / 이메일로 로그인 |
+| **Windows** | Windows 버전 (`.exe`) | 더블 클릭해 설치 → **같은 계정으로 로그인** |
+
+Mac 터미널에서 확인합니다:
+
+```bash
+tailscale status
+```
+
+Windows 컴퓨터(호스트 이름)가 보이면 정상입니다.
+**그 줄 맨 앞의 `100.x.y.z` 주소를 적어 두세요.** 다음 단계에서 씁니다.
+
+> **왜 반드시 필요한가**: macOS 15의 "로컬 네트워크" 개인정보 보호 설정이 백그라운드 프로세스의
+> `192.168.x.x` 접근을 차단합니다. Tailscale의 `100.x` 주소는 영향을 받지 않습니다.
+> 자세한 내용은 "환경 요구 사항" 절을 참고하세요.
+
+---
+
+## Windows 쪽 설치
+
+1. 릴리스 페이지 열기: **https://github.com/JesseBa1/kbd-relay/releases/latest**
+2. **`kbd-relay-win.zip`** 다운로드
+3. zip을 Windows로 전송(WeChat 파일 전송, USB, 공유 폴더 무엇이든 가능)
+4. Windows에서 **zip 우클릭 → 압축 풀기**
+5. 풀린 폴더에서 **`install-autostart.bat` 더블 클릭**
+6. UAC 창에서 **예**
+7. 아래 두 줄이 나오면 성공입니다:
 
 ```
 Verified: receiver is listening on udp/45789
@@ -127,29 +158,87 @@ Verified: receiver is listening on udp/45789
 Done.
 ```
 
-프로그램을 `%LOCALAPPDATA%\KbdRelay\`로 복사하고, UDP 45789 방화벽 규칙을 추가하고,
-"로그온 시 / 최고 권한" 예약 작업을 만들어 한 번 실행합니다.
+Windows 쪽은 이걸로 끝입니다. 이후에는 로그온 시 자동 실행되고, UAC도 콘솔 창도 뜨지 않습니다.
 
-로그: `%LOCALAPPDATA%\KbdRelay\kbdrecv.log`
+---
 
-## 2단계 — Mac (약 2분)
+## Mac 준비 (한 번만)
+
+### Xcode Command Line Tools 설치
+
+1. `⌘Space`를 누르고 **터미널**을 입력해 Enter
+2. 아래를 붙여 넣고 Enter:
 
 ```bash
-cd mac
-./install-mac.sh 100.x.y.z        # Windows 의 Tailscale 주소
+xcode-select --install
 ```
 
-스크립트가 컴파일하고 LaunchAgent 두 개를 등록한 뒤, 아직 부족한 권한을 알려 줍니다.
+3. 대화상자에서 **설치**를 클릭하고 몇 분 기다립니다
+4. 확인 (경로가 출력되면 정상):
 
-처음 실행하면 **시스템 설정 › 개인정보 보호 및 보안 › 손쉬운 사용**에서 **kbdsend**를 체크하고
-(목록에 없으면 `+`를 누르고 `⌘⇧G`로 `kbdsend`의 전체 경로를 붙여 넣습니다), 스크립트를 다시 실행합니다.
+```bash
+xcode-select -p
+```
+
+### 프로젝트 내려받기
+
+**방법 A (권장, 클릭 몇 번)**
+
+1. **https://github.com/JesseBa1/kbd-relay** 열기
+2. 초록색 **Code** 버튼 → **Download ZIP**
+3. 받은 zip을 더블 클릭하면 "다운로드" 폴더에 풀립니다
+
+**방법 B (git 사용 시)**
+
+```bash
+git clone https://github.com/JesseBa1/kbd-relay.git
+```
+
+### 설치 스크립트 실행
+
+1. 터미널에서 `mac` 폴더로 이동합니다. **가장 쉬운 방법**: `cd `(cd 뒤에 공백)을 입력한 뒤
+   **`mac` 폴더를 터미널 창으로 끌어다 놓으면** 경로가 자동으로 채워집니다. Enter
+2. 아래를 붙여 넣고 `100.x.y.z`를 Tailscale 단계에서 적어 둔 주소로 바꿉니다:
+
+```bash
+./install-mac.sh 100.x.y.z
+```
+
+3. `Permission denied`가 나오면 한 번 실행한 뒤 다시 시도합니다:
+
+```bash
+chmod +x install-mac.sh build.sh run.command toggle-sound.sh uninstall-mac.sh
+```
+
+---
+
+## "손쉬운 사용" 권한 부여 (없으면 키를 잡지 못합니다)
+
+1. 스크립트가 권한 부족을 알려 줍니다. **시스템 설정 › 개인정보 보호 및 보안 › 손쉬운 사용**을 엽니다
+2. 목록에서 **kbdsend** 스위치를 켭니다 (암호 또는 Touch ID 필요)
+3. **목록에 없으면** `+`를 누르고 `⌘⇧G`를 눌러 스크립트가 출력한 `kbdsend` 전체 경로를 붙여 넣고 "열기"
+4. 터미널로 돌아와 **설치 스크립트를 한 번 더 실행**:
+
+```bash
+./install-mac.sh 100.x.y.z
+```
 
 `✅ 服务已就绪`가 보이면 완료입니다.
 
-> ⚠️ **이후로는 다시 컴파일하지 마세요.** TCC 권한은 바이너리에 묶여 있어서,
-> 다시 빌드하면 무효가 되고 권한을 다시 체크해야 합니다.
+> ⚠️ **이후에는 `build.sh`를 실행하지 마세요.** 손쉬운 사용 권한은 바이너리에 묶여 있어,
+> 다시 빌드하면 무효가 되고 권한을 다시 켜야 합니다.
 
 ---
+
+## 설치 후 확인
+
+```bash
+launchctl list | grep kbdsend
+```
+
+`com.local.kbdsend`와 `com.local.kbdsend.sound` 두 줄이 보이면 정상입니다.
+이제 Mac에서 **`⌃⌥Space`**를 누르면 Windows를 조작할 수 있습니다.
+
 
 # 사용법
 

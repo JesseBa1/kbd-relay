@@ -42,7 +42,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 | 编译工具 | **Xcode Command Line Tools** | 只有编译时需要。`xcode-select --install` 安装 |
 | 权限 ① | **辅助功能**（Accessibility） | 抓全局键盘事件必需，缺了会「能切换但打不出字」 |
 | 权限 ② | **本地网络**（macOS 15+） | 见下方「必读的坑」 |
-| 网络 | 与 Windows 互通 | **推荐装 Tailscale**，见下 |
+| 网络 | 与 Windows 互通 | **必须装 Tailscale** — [官方下载](https://tailscale.com/download) |
 
 ## Windows 端
 
@@ -60,7 +60,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 
 | 项 | 要求 |
 |---|---|
-| 连通性 | 同一局域网，**或**同一 Tailscale tailnet |
+| 连通性 | 同一局域网，**或**同一 Tailscale tailnet（[下载](https://tailscale.com/download)）|
 | 端口 | UDP **45789** |
 | 延迟 | 同网实测 avg 2.4ms（min 1.9 / max 5.3）；WiFi 偶发 10–16ms 抖动，不影响打字 |
 | 带宽 | 每个事件 8 字节，鼠标满速也就 ~1KB/s |
@@ -113,14 +113,44 @@ Windows
 
 # 安装
 
-## 第 1 步：Windows（先装，2 分钟）
+一共四件事，按顺序做完大约 10 分钟：
 
-1. 把 `win/` 里这几个文件放到同一个文件夹：
-   `kbdrecv.ps1`、`install-autostart.bat`、`uninstall-autostart.bat`、
-   `launch-hidden.vbs`、`start-receiver.bat`
-2. **双击 `install-autostart.bat`**
-3. 弹「是否允许此应用对你的设备进行更改」→ 点 **是**
-4. 看到这两行就成功了：
+**装 Tailscale（两台机器）→ 装 Windows 端 → 准备 Mac → 给权限**
+
+---
+
+## 第 0 步：两台机器都装 Tailscale
+
+官方下载页：**https://tailscale.com/download**
+
+| 机器 | 下载 | 装完怎么算好 |
+|---|---|---|
+| **Mac** | macOS 版（`.pkg`） | 双击安装 → 菜单栏出现 Tailscale 图标 → 用 Google / 微软 / 邮箱登录 |
+| **Windows** | Windows 版（`.exe`） | 双击安装 → **登录同一个账号** |
+
+装完在 Mac 的终端里验证：
+
+```bash
+tailscale status
+```
+
+能看到 Windows 那台（比如 `bai-rog` 之类的主机名）就对了。
+**记下那一行最前面的 `100.x.y.z` 地址**，第 2 步要用。
+
+> **为什么非要装**：macOS 15 的「本地网络」隐私开关会拦住后台进程访问 `192.168.x.x`，
+> 走 Tailscale 的 `100.x` 地址则不受影响。原因详见「环境要求」里的那段说明。
+
+---
+
+## 第 1 步：装 Windows 端
+
+1. 打开发布页：**https://github.com/JesseBa1/kbd-relay/releases/latest**
+2. 下载 **`kbd-relay-win.zip`**
+3. 把 zip 传到 Windows（微信「文件传输助手」、U 盘、共享文件夹都行）
+4. 在 Windows 上**右键 zip → 全部解压缩**
+5. 进解压出来的文件夹，**双击 `install-autostart.bat`**
+6. 弹「你要允许此应用对你的设备进行更改吗」→ 点 **是**
+7. 看到这两行就成功了：
 
 ```
 Verified: receiver is listening on udp/45789
@@ -128,28 +158,92 @@ Verified: receiver is listening on udp/45789
 Done.
 ```
 
-它会做四件事：把程序复制到 `%LOCALAPPDATA%\KbdRelay\`、加一条 UDP 45789 的防火墙规则、
-建一个「登录时 / 最高权限」的计划任务、立刻启动一次。
-
-日志：`%LOCALAPPDATA%\KbdRelay\kbdrecv.log`
-
-## 第 2 步：Mac（2 分钟）
-
-```bash
-cd mac
-./install-mac.sh 100.x.y.z        # 换成你 Windows 的 Tailscale 地址
-```
-
-脚本会编译、装两个 LaunchAgent、并告诉你下一步缺什么权限。
-
-第一次运行时，去 **系统设置 › 隐私与安全性 › 辅助功能** 勾上 **kbdsend**
-（列表里没有的话点 `+`，按 `⌘⇧G` 粘贴 `kbdsend` 的完整路径），然后再跑一次脚本。
-
-看到 `✅ 服务已就绪` 就完成。
-
-> ⚠️ **以后不要再重新编译**。TCC 授权是按二进制绑定的，重编译后权限会失效，要重新勾一次。
+Windows 端到此结束：以后登录自动启动、不弹 UAC、不弹黑窗口，不用再管。
 
 ---
+
+## 第 2 步：准备 Mac（只需做一次）
+
+### 装 Xcode 命令行工具
+
+这是编译程序用的，装一次永久有效。
+
+1. 按 `⌘空格`，输入 **终端**，回车打开
+2. 粘贴这一行，回车：
+
+```bash
+xcode-select --install
+```
+
+3. 弹窗点 **安装**，等几分钟
+4. 验证：下面这行能打印出路径就是好了
+
+```bash
+xcode-select -p
+```
+
+### 把项目下载到 Mac
+
+**方式 A（推荐，点几下就行）**
+
+1. 打开 **https://github.com/JesseBa1/kbd-relay**
+2. 点绿色的 **Code** 按钮 → **Download ZIP**
+3. 双击下载的 zip，会解压到「下载」文件夹
+
+**方式 B（会用 git 的话）**
+
+```bash
+git clone https://github.com/JesseBa1/kbd-relay.git
+```
+
+### 运行安装脚本
+
+1. 终端里进入 `mac` 目录。**最省事的办法**：先输入 `cd ` （cd 后面带一个空格），
+   然后**把 `mac` 文件夹直接拖进终端窗口**，路径会自动补全，回车
+2. 粘贴下面这行，把 `100.x.y.z` 换成第 0 步记下的地址：
+
+```bash
+./install-mac.sh 100.x.y.z
+```
+
+3. 如果报 `Permission denied`，补一条命令再重跑：
+
+```bash
+chmod +x install-mac.sh build.sh run.command toggle-sound.sh uninstall-mac.sh
+```
+
+---
+
+## 第 3 步：给「辅助功能」权限（不给就抓不到键盘）
+
+1. 脚本会提示缺权限。打开 **系统设置 › 隐私与安全性 › 辅助功能**
+2. 在列表里找到 **kbdsend**，把开关打开（需要输密码或按触控 ID）
+3. **列表里没有 `kbdsend`？** 点左下角的 `+`，按 `⌘⇧G`，
+   粘贴脚本打印出来的 `kbdsend` 完整路径，点「打开」
+4. 回到终端，**再跑一次**：
+
+```bash
+./install-mac.sh 100.x.y.z
+```
+
+看到 `✅ 服务已就绪` 就装完了。
+
+> ⚠️ 装完**不要再运行 `build.sh`**。辅助功能授权是按二进制绑定的，
+> 重新编译会让权限失效，得重新勾一次。
+
+---
+
+## 装完之后
+
+在终端里确认两个服务都在：
+
+```bash
+launchctl list | grep kbdsend
+```
+
+应该看到 `com.local.kbdsend` 和 `com.local.kbdsend.sound` 两行。
+然后在 Mac 上按 **`⌃⌥Space`** 就能接管 Windows 了。
+
 
 # 使用
 

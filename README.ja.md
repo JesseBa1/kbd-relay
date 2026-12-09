@@ -42,7 +42,7 @@ Windows 側にインストールするものはありません。標準搭載の
 | ツール | **Xcode Command Line Tools** | コンパイル時のみ必要：`xcode-select --install` |
 | 権限 ① | **アクセシビリティ** | グローバルなキーイベント取得に必須。無いと「切り替わるが入力できない」状態に |
 | 権限 ② | **ローカルネットワーク**（macOS 15 以降） | 下記の注意点を参照 |
-| ネットワーク | Windows PC に到達できること | **Tailscale を強く推奨** |
+| ネットワーク | Windows PC に到達できること | **Tailscale 必須** — [ダウンロード](https://tailscale.com/download) |
 
 ## Windows 側
 
@@ -112,14 +112,45 @@ Windows
 
 # インストール
 
-## ステップ 1 — Windows（先に、約 2 分）
+やることは 4 つ、順番に進めて合計 10 分ほどです：
 
-1. `win/` の次のファイルを同じフォルダに置きます：
-   `kbdrecv.ps1`、`install-autostart.bat`、`uninstall-autostart.bat`、
-   `launch-hidden.vbs`、`start-receiver.bat`
-2. **`install-autostart.bat` をダブルクリック**
-3. UAC のダイアログで **「はい」**
-4. 次の 2 行が出れば成功です：
+**Tailscale を両方に導入 → Windows 側を導入 → Mac 側を準備 → 権限を付与**
+
+---
+
+## Tailscale を両方のマシンに入れる
+
+公式ダウンロードページ：**https://tailscale.com/download**
+
+| マシン | ダウンロード | 完了の目安 |
+|---|---|---|
+| **Mac** | macOS 版（`.pkg`） | ダブルクリックして導入 → メニューバーに Tailscale のアイコン → Google / Microsoft / メールでログイン |
+| **Windows** | Windows 版（`.exe`） | ダブルクリックして導入 → **同じアカウントでログイン** |
+
+Mac のターミナルで確認します：
+
+```bash
+tailscale status
+```
+
+Windows のマシン（何かしらのホスト名）が見えていれば OK です。
+**その行の先頭にある `100.x.y.z` を控えてください**。次の手順で使います。
+
+> **なぜ必須か**：macOS 15 の「ローカルネットワーク」プライバシー設定は、バックグラウンドの
+> プロセスが `192.168.x.x` に到達するのを遮断します。Tailscale の `100.x` アドレスなら影響を受けません。
+> 詳しくは「動作環境」の節を参照してください。
+
+---
+
+## Windows 側を入れる
+
+1. リリースページを開く：**https://github.com/JesseBa1/kbd-relay/releases/latest**
+2. **`kbd-relay-win.zip`** をダウンロード
+3. zip を Windows に渡す（WeChat のファイル転送、USB メモリ、共有フォルダなど何でも可）
+4. Windows で **zip を右クリック → すべて展開**
+5. 展開したフォルダで **`install-autostart.bat` をダブルクリック**
+6. UAC のダイアログで **「はい」**
+7. 次の 2 行が出れば成功です：
 
 ```
 Verified: receiver is listening on udp/45789
@@ -127,29 +158,87 @@ Verified: receiver is listening on udp/45789
 Done.
 ```
 
-プログラムを `%LOCALAPPDATA%\KbdRelay\` にコピーし、UDP 45789 のファイアウォール規則を追加し、
-「ログオン時 / 最高権限」のスケジュールタスクを作成して 1 回起動します。
+Windows 側はこれで完了です。以後はログオン時に自動起動し、UAC もコンソール画面も出ません。
 
-ログ：`%LOCALAPPDATA%\KbdRelay\kbdrecv.log`
+---
 
-## ステップ 2 — Mac（約 2 分）
+## Mac 側を準備する（一度だけ）
+
+### Xcode Command Line Tools を入れる
+
+1. `⌘Space` を押し、**ターミナル** と入力して Enter
+2. 次を貼り付けて Enter：
 
 ```bash
-cd mac
-./install-mac.sh 100.x.y.z        # Windows の Tailscale アドレス
+xcode-select --install
 ```
 
-スクリプトがコンパイルし、LaunchAgent を 2 つ登録し、足りない権限を案内します。
+3. ダイアログで **インストール** をクリックし、数分待つ
+4. 確認（パスが表示されれば OK）：
 
-初回は **システム設定 › プライバシーとセキュリティ › アクセシビリティ** で **kbdsend** にチェックを入れ
-（一覧に無ければ `+` を押し、`⌘⇧G` で `kbdsend` のフルパスを貼り付け）、もう一度スクリプトを実行します。
+```bash
+xcode-select -p
+```
+
+### プロジェクトをダウンロード
+
+**方法 A（おすすめ・クリックだけ）**
+
+1. **https://github.com/JesseBa1/kbd-relay** を開く
+2. 緑色の **Code** ボタン → **Download ZIP**
+3. ダウンロードした zip をダブルクリックすると「ダウンロード」に展開されます
+
+**方法 B（git を使う場合）**
+
+```bash
+git clone https://github.com/JesseBa1/kbd-relay.git
+```
+
+### インストーラを実行
+
+1. ターミナルで `mac` フォルダに移動します。**一番簡単な方法**：`cd `（cd のあとに半角スペース）と入力し、
+   次に **`mac` フォルダをターミナル画面にドラッグ**するとパスが自動で入ります。Enter
+2. 次を貼り付け、`100.x.y.z` を Tailscale の手順で控えたアドレスに置き換えます：
+
+```bash
+./install-mac.sh 100.x.y.z
+```
+
+3. `Permission denied` が出たら、次を一度実行してから再実行します：
+
+```bash
+chmod +x install-mac.sh build.sh run.command toggle-sound.sh uninstall-mac.sh
+```
+
+---
+
+## 「アクセシビリティ」権限を付与（無いとキーを取得できません）
+
+1. スクリプトが権限不足を通知します。**システム設定 › プライバシーとセキュリティ › アクセシビリティ** を開く
+2. 一覧の **kbdsend** のスイッチをオン（パスワードまたは Touch ID が必要）
+3. **一覧に無い場合**：`+` を押し、`⌘⇧G` を押して、スクリプトが表示した `kbdsend` のフルパスを貼り付け、「開く」
+4. ターミナルに戻り、**もう一度インストーラを実行**：
+
+```bash
+./install-mac.sh 100.x.y.z
+```
 
 `✅ 服务已就绪` と出れば完了です。
 
-> ⚠️ **以後は再コンパイルしないでください。** TCC の許可はバイナリに紐づくため、
+> ⚠️ **以後 `build.sh` を実行しないでください。** アクセシビリティ権限はバイナリに紐づくため、
 > 再ビルドすると無効になり、もう一度チェックが必要になります。
 
 ---
+
+## 導入後の確認
+
+```bash
+launchctl list | grep kbdsend
+```
+
+`com.local.kbdsend` と `com.local.kbdsend.sound` の 2 行が見えれば OK です。
+あとは Mac で **`⌃⌥Space`** を押せば Windows を操作できます。
+
 
 # 使い方
 
