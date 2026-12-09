@@ -1,10 +1,11 @@
-# 从 macOS 交到 Windows 的文件必须是 CRLF，否则 cmd 解析会出错
-*.bat   text eol=crlf
-*.vbs   text eol=crlf
+# 从 macOS 交到 Windows 的文件必须保持 CRLF。
+# 用 -text（不做规范化）而不是 eol=crlf：后者会把 blob 存成 LF，
+# 从 GitHub 网页直接下载单个文件时就会拿到 LF 版本，cmd 可能解析出错。
+
+*.bat -text
+*.vbs -text
+*.txt -text
 
 # macOS 侧脚本保持 LF
 *.sh      text eol=lf
 *.command text eol=lf
-
-# Windows 说明文件保持 CRLF
-*.txt   text eol=crlf
