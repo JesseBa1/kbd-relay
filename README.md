@@ -282,6 +282,16 @@ kbd-relay/
 
 ---
 
-# 八、License
+# 八、Contributors
+
+| | 贡献 |
+|---|---|
+| **JesseBa1** | 需求、真机验证（macOS 15.7.9 / Windows 11）、发布 |
+| **DeepSeek v4.1** | 代码协作 |
+| **Qwen Code** | 代码协作 |
+
+---
+
+# 九、License
 
 [MIT](LICENSE)
