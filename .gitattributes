@@ -5,3 +5,6 @@
 # macOS 侧脚本保持 LF
 *.sh      text eol=lf
 *.command text eol=lf
+
+# Windows 说明文件保持 CRLF
+*.txt   text eol=crlf
