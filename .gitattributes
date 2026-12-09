@@ -1,0 +1,7 @@
+# 从 macOS 交到 Windows 的文件必须是 CRLF，否则 cmd 解析会出错
+*.bat   text eol=crlf
+*.vbs   text eol=crlf
+
+# macOS 侧脚本保持 LF
+*.sh      text eol=lf
+*.command text eol=lf

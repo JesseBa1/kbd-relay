@@ -1,0 +1,287 @@
+# kbd-relay
+
+用一台 **Mac 的键盘和触摸板**，直接操控局域网 / Tailscale 里的 **Windows 电脑**。
+
+Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell，双击一个 `.bat` 就能跑。
+
+```
+┌──────────────── Mac ────────────────┐          ┌──────────── Windows ────────────┐
+│  键盘 / 触摸板                       │          │                                 │
+│        │                             │          │                                 │
+│        ▼  CGEventTap（辅助功能权限）  │          │                                 │
+│   kbdsend  ─── 8 字节 UDP ───────────┼─────────▶│  kbdrecv.ps1                    │
+│        ▲                             │  :45789  │        │                        │
+│        └──── PONG 心跳（每 0.5s）─────┼──────────│        ▼ SendInput（物理扫描码）│
+└──────────────────────────────────────┘          └─────────────────────────────────┘
+     launchd 常驻                                     计划任务（最高权限、免 UAC）
+```
+
+## 特性
+
+- **延迟低**：同网实测往返 **2.4ms**，按键端到端 < 5ms，打字无感
+- **Windows 零安装**：不装驱动、不装服务，只跑一个 PowerShell 脚本
+- **传扫描码不传字符**：中文 / 日文输入法、键盘布局、大小写全部由 Windows 自己处理
+- **两端开机自启**：Mac 用 LaunchAgent，Windows 用计划任务，登录即用
+- **会自己兜底**：3 秒收不到回应自动把键盘还给 Mac，不留粘键
+- **切换有声音**：接管「叮」，放回「咚」，不用看窗口
+
+---
+
+# 一、环境要求
+
+> 这一节是这份文档最重要的部分。缺任何一项都跑不通，请逐条对照。
+
+## 1. Mac 端
+
+| 项 | 要求 | 说明 |
+|---|---|---|
+| 操作系统 | **macOS 13 及以上** | 开发与验证环境：macOS **15.7.9** |
+| 芯片 | Intel / Apple Silicon 均可 | 验证机型：MacBook Pro 15,2（Intel）|
+| 编译工具 | **Xcode Command Line Tools** | 只有编译时需要。`xcode-select --install` 安装 |
+| 权限 ① | **辅助功能**（Accessibility） | 抓全局键盘事件必需，缺了会「能切换但打不出字」 |
+| 权限 ② | **本地网络**（macOS 15+） | 见下方「必读的坑」 |
+| 网络 | 与 Windows 互通 | **推荐装 Tailscale**，见下 |
+
+## 2. Windows 端
+
+| 项 | 要求 | 说明 |
+|---|---|---|
+| 操作系统 | **Windows 10 / 11** | 验证环境：Windows 11（ASUS ROG）|
+| PowerShell | **5.1 及以上** | 系统自带，**不需要另外安装** |
+| 权限 | **管理员一次** | 只有创建计划任务时用一次，之后每次开机不再弹 UAC |
+| 端口 | **UDP 45789 入站** | 安装脚本会自动加防火墙规则 |
+| 电源 | **关闭睡眠 / 休眠** | 电脑睡着就收不到包 |
+| 登录状态 | **必须登录进桌面** | 计划任务是「登录时」触发，停在锁屏不会启动 |
+| 杀毒软件 | 放行 PowerShell 与 UDP 45789 | 某些安全软件会拦 |
+
+## 3. 网络
+
+| 项 | 要求 |
+|---|---|
+| 连通性 | 同一局域网，**或**同一 Tailscale tailnet |
+| 端口 | UDP **45789** |
+| 延迟 | 同网实测 avg 2.4ms（min 1.9 / max 5.3）；WiFi 偶发 10–16ms 抖动，不影响打字 |
+| 带宽 | 每个事件 8 字节，鼠标满速也就 ~1KB/s |
+
+## 4. ⚠️ 必读的坑：macOS 15 的「本地网络」
+
+macOS 15 引入了**本地网络隐私开关**，它有一个很难自己查出来的行为：
+
+> **由 launchd 启动的裸二进制，访问 `192.168.x.x` 会被静默拦截。**
+
+表现是：
+
+- 按 `⌃⌥Space` **有声音**（说明热键被捕获了）
+- 但日志每 3 秒出现一次 `◀ 已放回（Windows 无响应）`
+- `nettop -P -x -l 1 -p <pid>` 看这个进程：`bytes_in / bytes_out = 0`
+  —— **一个包都没发出去**
+- 去「隐私与安全性 › 本地网络」里勾选它**也没用**，系统日志会说
+  `Failed to find <bundle-id> in LaunchServices` / `Failed to find UUIDs`
+  —— 它认不出裸二进制的身份
+
+**本项目的解法：让后台服务连 Tailscale 地址（`100.x.y.z`）。**
+utun 接口的流量不被判定为「本地网络」，因此不受该开关限制，延迟实测同样是 3ms 左右。
+
+**所以：两台机器都装 Tailscale、登录同一账号，是默认安装方式的硬性前提。**
+
+> 手动模式（在终端里跑 `./run.command`）通常不受这个限制，因为权限记在终端名下；
+> 但为了不踩坑，建议统一用 Tailscale 地址。
+
+## 5. 环境自检清单
+
+装之前先勾一遍：
+
+```
+Mac
+[ ] 装了 Xcode Command Line Tools（xcode-select -p 有输出）
+[ ] 装了 Tailscale 并登录，tailscale status 能看到 Windows 那台
+[ ] 记住了 Windows 的 Tailscale IP（100.x.y.z）
+
+Windows
+[ ] Windows 10 / 11
+[ ] 「电源和睡眠」已设为「从不」
+[ ] 知道自己要用管理员点一次 UAC
+
+网络
+[ ] Mac 上 ping <Windows 的 100.x 地址> 通
+[ ] 端口 45789 没被别的软件占用
+```
+
+---
+
+# 二、安装
+
+## 第 1 步：Windows（先装，2 分钟）
+
+1. 把 `win/` 里这几个文件放到同一个文件夹：
+   `kbdrecv.ps1`、`install-autostart.bat`、`uninstall-autostart.bat`、
+   `launch-hidden.vbs`、`start-receiver.bat`
+2. **双击 `install-autostart.bat`**
+3. 弹「是否允许此应用对你的设备进行更改」→ 点 **是**
+4. 看到这两行就成功了：
+
+```
+Verified: receiver is listening on udp/45789
+
+Done.
+```
+
+它会做四件事：把程序复制到 `%LOCALAPPDATA%\KbdRelay\`、加一条 UDP 45789 的防火墙规则、
+建一个「登录时 / 最高权限」的计划任务、立刻启动一次。
+
+日志：`%LOCALAPPDATA%\KbdRelay\kbdrecv.log`
+
+## 第 2 步：Mac（2 分钟）
+
+```bash
+cd mac
+./install-mac.sh 100.x.y.z        # 换成你 Windows 的 Tailscale 地址
+```
+
+脚本会编译、装两个 LaunchAgent、并告诉你下一步缺什么权限。
+
+第一次运行时，去 **系统设置 › 隐私与安全性 › 辅助功能** 勾上 **kbdsend**
+（列表里没有的话点 `+`，按 `⌘⇧G` 粘贴 `kbdsend` 的完整路径），然后再跑一次脚本。
+
+看到 `✅ 服务已就绪` 就完成。
+
+> ⚠️ **以后不要再重新编译**。TCC 授权是按二进制绑定的，重编译后权限会失效，要重新勾一次。
+
+---
+
+# 三、使用
+
+按 **`⌃⌥Space`** 切换：
+
+| 操作 | 声音 | 结果 |
+|---|---|---|
+| 按一次 | 清脆 **叮** | 接管：键盘和触摸板都控制 Windows |
+| 再按一次 | 低沉 **咚** | 放回：回到 Mac |
+
+另一个判据：**接管时 Mac 上的鼠标指针不动**（事件被拦下来了，这是故意的）。
+
+## 按键映射
+
+| Mac | Windows |
+|---|---|
+| ⌘ Command | **⊞ Win** |
+| ⌥ Option | **Alt** |
+| ⌃ Control | Ctrl |
+| ⇧ Shift | Shift |
+| 触摸板 | 鼠标（单击 / 右键 / 双指滚动）|
+
+想让 ⌘ 变成 Ctrl（这样 `⌘C` 在 Windows 上也是复制）：在
+`~/Library/LaunchAgents/com.local.kbdsend.plist` 的 `ProgramArguments` 里加一行
+`<string>--cmd-to-ctrl</string>`，然后：
+
+```bash
+launchctl bootout   gui/$(id -u)/com.local.kbdsend
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist
+```
+
+## 日常命令
+
+```bash
+tail -5 ~/Library/Logs/kbdsend.log                                             # 最近状态
+launchctl list | grep kbdsend                                                  # 服务是否活着
+launchctl bootout   gui/$(id -u)/com.local.kbdsend                             # 临时停
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist # 重新启动
+```
+
+---
+
+# 四、已知限制
+
+| 限制 | 说明 |
+|---|---|
+| 需要 Tailscale | 后台常驻模式依赖 Tailscale 地址，否则会被 macOS 本地网络权限拦住 |
+| 没有剪贴板同步 | 需要的可以用 Deskflow / Synergy |
+| 鼠标是相对移动 | 不传屏幕坐标，所以 Windows 光标不能「跳」到指定位置 |
+| 游戏可能失效 | 带反作弊的游戏会忽略 `SendInput`，办公场景不受影响 |
+| 输入法状态独立 | 中文输入法的切换归 Windows 自己管 |
+| 不跨用户会话 | 只管当前登录用户；UAC 提权弹窗、锁屏界面收不到输入 |
+
+---
+
+# 五、排错
+
+| 现象 | 原因 / 处理 |
+|---|---|
+| Windows 日志里没有 `connected` | Mac 的地址填错，或 Windows 没在监听。先在 Mac 上跑 `./kbdsend --selftest` |
+| **热键有叮、Windows 打不出字** | 看 Mac 日志是否成对出现「已接管 / 已放回（**Windows 无响应**）」。是 → 本地网络权限问题，确认 plist 里是 `100.x` 地址 |
+| 按热键没声音也没反应 | `launchctl list \| grep kbdsend` 看服务在不在；`tail` 日志看是否报「缺少辅助功能权限」 |
+| Mac 提示无权抓键盘 | 辅助功能里勾 **kbdsend**（launchd 启动时认的是它，不是「终端」）|
+| 没有提示音 | 确认 `com.local.kbdsend.sound` 在 `launchctl list` 里 |
+| Windows 重启后不生效 | 任务计划程序里找 `KbdRelay`，看「上次运行结果」 |
+| 重新编译后全废 | 正常，TCC 按二进制绑定，重新勾一次授权 |
+| 开机后第一下没反应 | 等 Tailscale 连上（菜单栏图标就绪）再按 |
+
+**定位顺序**（按这个走，基本都能自证）：
+
+```bash
+# 1. 服务在不在
+launchctl list | grep kbdsend
+
+# 2. 进程有没有真的在收发（0 就是被拦了）
+nettop -P -x -l 1 -p $(pgrep -f "kbdsend --host" | head -1)
+
+# 3. 系统层面有没有拒绝
+log show --last 10m --style compact --info 2>/dev/null | grep -i "kbdsend"
+
+# 4. Windows 端
+#    %LOCALAPPDATA%\KbdRelay\kbdrecv.log
+```
+
+---
+
+# 六、卸载
+
+## Mac
+
+```bash
+cd mac && ./uninstall-mac.sh
+```
+
+## Windows
+
+双击 `uninstall-autostart.bat`，然后删掉 `%LOCALAPPDATA%\KbdRelay` 文件夹。
+
+---
+
+# 七、仓库结构
+
+```
+kbd-relay/
+├── mac/
+│   ├── kbdsend.swift          Mac 端：抓键 + 组包 + 发送 + 心跳
+│   ├── build.sh               编译（swiftc + 临时签名）
+│   ├── install-mac.sh         一键装成登录常驻
+│   ├── uninstall-mac.sh       卸载
+│   ├── toggle-sound.sh        切换提示音（监听日志）
+│   └── run.command            手动前台运行，调试用
+├── win/
+│   ├── kbdrecv.ps1            接收端：UDP → SendInput
+│   ├── install-autostart.bat  一键建计划任务（免 UAC 开机自启）
+│   ├── uninstall-autostart.bat
+│   ├── launch-hidden.vbs      后台静默启动
+│   └── start-receiver.bat     手动前台运行，调试用
+└── docs/
+    └── protocol.md            8 字节线协议说明
+```
+
+## 技术要点
+
+- Mac 端用 `CGEventTap` 在 **session 级**拦截事件，命中热键就切换模式，接管期间返回 `nil` 吞掉事件
+- 修饰键用「flags 位变化」判断，比逐键翻转更抗丢事件；切换瞬间已按下的修饰键会放行抬起事件，
+  避免本机 Ctrl/Option 卡住
+- Windows 端用 `SendInput` + **`KEYEVENTF_SCANCODE`**，只传物理扫描码，`wVk` 留 0
+- 事件 tap 被系统超时禁用时会自动重新启用
+- Mac 每 0.5s 发 PING，Windows 回 PONG；3 秒无 PONG 自动放回本机
+
+协议细节见 [`docs/protocol.md`](docs/protocol.md)。
+
+---
+
+# 八、License
+
+[MIT](LICENSE)
