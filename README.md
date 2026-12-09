@@ -113,13 +113,40 @@ Windows
 
 # 安装
 
-一共四件事，按顺序做完大约 10 分钟：
+两条路，**推荐第一条**：
 
-**装 Tailscale（两台机器）→ 装 Windows 端 → 准备 Mac → 给权限**
+| 方式 | 适合谁 | 你要动手的部分 |
+|---|---|---|
+| **让 AI Agent 代劳** | Mac 上已经在用 Claude Code / Codex / Qwen Code 这类工具 | 几乎不用动手 |
+| **手动安装** | 想自己控制每一步 | 约 10 分钟 |
 
 ---
 
-## 第 0 步：两台机器都装 Tailscale
+## 太长不看：交给 Mac 上的 AI Agent
+
+前提只有一条：**两台机器都装好 Tailscale 并登录同一账号**（[下载](https://tailscale.com/download)）。
+
+把下面整段复制给你 Mac 上的 AI Agent：
+
+```text
+请在这台 Mac 上安装 https://github.com/JesseBa1/kbd-relay，并完成全部准备工作：
+
+1. 缺 Xcode 命令行工具就先装：xcode-select --install
+2. 克隆仓库到本地，进入 mac/ 目录
+3. 运行 tailscale status，找到我那台 Windows 机器的 100.x.y.z 地址
+4. 执行 ./install-mac.sh <那个地址>
+5. 如果提示缺「辅助功能」权限：告诉我具体点哪里，等我授权后重新执行一次
+6. 把仓库 win/ 目录里的 6 个文件打成 zip，用 tailscale file cp 发到那台 Windows
+   （设备名用 tailscale status 里显示的那个）
+7. 最后汇报：Mac 端是否已就绪、文件落在了 Windows 的哪个目录
+```
+
+Agent 干完后，你在 Windows 上只剩三步：**解压 → 双击 `install-autostart.bat` → 点「是」**。
+然后在 Mac 上按 `⌃⌥Space` 就能开始用。
+
+---
+
+## 装 Tailscale（两台机器）
 
 官方下载页：**https://tailscale.com/download**
 
@@ -135,14 +162,14 @@ tailscale status
 ```
 
 能看到 Windows 那台（比如 `bai-rog` 之类的主机名）就对了。
-**记下那一行最前面的 `100.x.y.z` 地址**，第 2 步要用。
+**记下那一行最前面的 `100.x.y.z` 地址**，后面「准备 Mac」要用。
 
 > **为什么非要装**：macOS 15 的「本地网络」隐私开关会拦住后台进程访问 `192.168.x.x`，
 > 走 Tailscale 的 `100.x` 地址则不受影响。原因详见「环境要求」里的那段说明。
 
 ---
 
-## 第 1 步：装 Windows 端
+## 装 Windows 端
 
 1. 打开发布页：**https://github.com/JesseBa1/kbd-relay/releases/latest**
 2. 下载 **`kbd-relay-win.zip`**
@@ -162,7 +189,7 @@ Windows 端到此结束：以后登录自动启动、不弹 UAC、不弹黑窗�
 
 ---
 
-## 第 2 步：准备 Mac（只需做一次）
+## 准备 Mac（只需一次）
 
 ### 装 Xcode 命令行工具
 
@@ -200,7 +227,7 @@ git clone https://github.com/JesseBa1/kbd-relay.git
 
 1. 终端里进入 `mac` 目录。**最省事的办法**：先输入 `cd ` （cd 后面带一个空格），
    然后**把 `mac` 文件夹直接拖进终端窗口**，路径会自动补全，回车
-2. 粘贴下面这行，把 `100.x.y.z` 换成第 0 步记下的地址：
+2. 粘贴下面这行，把 `100.x.y.z` 换成上面记下的地址：
 
 ```bash
 ./install-mac.sh 100.x.y.z
@@ -214,7 +241,7 @@ chmod +x install-mac.sh build.sh run.command toggle-sound.sh uninstall-mac.sh
 
 ---
 
-## 第 3 步：给「辅助功能」权限（不给就抓不到键盘）
+## 给「辅助功能」权限（不给就抓不到键盘）
 
 1. 脚本会提示缺权限。打开 **系统设置 › 隐私与安全性 › 辅助功能**
 2. 在列表里找到 **kbdsend**，把开关打开（需要输密码或按触控 ID）

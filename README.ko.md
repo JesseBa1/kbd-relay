@@ -112,9 +112,38 @@ Windows
 
 # 설치
 
-할 일은 네 가지, 순서대로 하면 총 10분 정도입니다:
+두 가지 방법이 있고, **첫 번째를 권장합니다**:
 
-**Tailscale 설치(양쪽) → Windows 쪽 설치 → Mac 준비 → 권한 부여**
+| 방법 | 이런 분께 | 직접 하는 일 |
+|---|---|---|
+| **AI 에이전트에게 맡기기** | Mac에서 Claude Code / Codex / Qwen Code 등을 쓰는 분 | 거의 없음 |
+| **직접 설치** | 단계별로 확인하고 싶은 분 | 약 10분 |
+
+---
+
+## 한 줄 요약: Mac의 AI 에이전트에게 맡기기
+
+전제는 하나뿐입니다: **두 컴퓨터 모두 Tailscale을 설치하고 같은 계정으로 로그인**해 두세요 ([다운로드](https://tailscale.com/download)).
+
+아래 블록을 통째로 Mac에서 실행 중인 AI 에이전트에게 붙여 넣으세요:
+
+```text
+이 Mac에 https://github.com/JesseBa1/kbd-relay 를 설치하고 준비를 모두 끝내 주세요:
+
+1. Xcode Command Line Tools가 없으면 설치: xcode-select --install
+2. 저장소를 clone하고 mac/ 로 이동
+3. tailscale status 를 실행해 내 Windows 컴퓨터의 100.x.y.z 주소를 찾기
+4. ./install-mac.sh <그 주소> 실행
+5. "손쉬운 사용" 권한이 없다고 나오면 어디를 클릭해야 하는지 알려 주세요.
+   제가 허용하면 다시 한 번 실행해 주세요
+6. win/ 의 6개 파일을 zip으로 묶어 tailscale file cp 로 그 Windows 컴퓨터에 보내기
+   (장치 이름은 tailscale status 에 나오는 것을 사용)
+7. 마지막에 보고: Mac 쪽 준비 완료 여부, Windows의 어느 폴더에 두었는지
+```
+
+에이전트가 끝나면 Windows에서 남은 일은 세 가지뿐입니다:
+**zip 압축 풀기 → `install-autostart.bat` 더블 클릭 → 예**.
+그다음 Mac에서 `⌃⌥Space`를 누르면 바로 쓸 수 있습니다.
 
 ---
 

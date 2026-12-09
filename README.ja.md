@@ -112,9 +112,38 @@ Windows
 
 # インストール
 
-やることは 4 つ、順番に進めて合計 10 分ほどです：
+進め方は 2 通り、**1 つ目がおすすめ**です：
 
-**Tailscale を両方に導入 → Windows 側を導入 → Mac 側を準備 → 権限を付与**
+| 方法 | 向いている人 | 手を動かす量 |
+|---|---|---|
+| **AI エージェントに任せる** | Mac で Claude Code / Codex / Qwen Code などを使っている | ほぼゼロ |
+| **手動で入れる** | 1 手ずつ確認したい | 約 10 分 |
+
+---
+
+## 結論から：Mac の AI エージェントに任せる
+
+前提は 1 つだけ：**両方のマシンに Tailscale を入れて同じアカウントでログインしておく**（[ダウンロード](https://tailscale.com/download)）。
+
+以下を丸ごと、Mac で動いている AI エージェントに貼り付けてください：
+
+```text
+この Mac に https://github.com/JesseBa1/kbd-relay を導入して、準備を全部終わらせてください：
+
+1. Xcode Command Line Tools が無ければ導入: xcode-select --install
+2. リポジトリを clone して mac/ に移動
+3. tailscale status を実行し、私の Windows マシンの 100.x.y.z アドレスを見つける
+4. ./install-mac.sh <そのアドレス> を実行
+5. 「アクセシビリティ」権限が無いと言われたら、どこをクリックすればよいか教えてください。
+   私が許可したらもう一度実行してください
+6. win/ の 6 ファイルを zip にまとめ、tailscale file cp でその Windows マシンへ送る
+   （デバイス名は tailscale status に出ているものを使う）
+7. 最後に報告：Mac 側は準備できたか、Windows のどのフォルダに置いたか
+```
+
+エージェントが終わったら、Windows 側でやることは 3 つだけ：
+**zip を展開 → `install-autostart.bat` をダブルクリック → 「はい」**。
+そのあと Mac で `⌃⌥Space` を押せば使えます。
 
 ---
 

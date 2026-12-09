@@ -113,9 +113,38 @@ Network
 
 # Installation
 
-Four things, in order — about 10 minutes in total:
+Two paths — **the first one is recommended**:
 
-**Install Tailscale (both machines) → Install the Windows side → Prepare the Mac → Grant permissions**
+| Path | For | What you do |
+|---|---|---|
+| **Let an AI agent do it** | You already use Claude Code / Codex / Qwen Code on the Mac | Almost nothing |
+| **Manual** | You want to control every step | About 10 minutes |
+
+---
+
+## TL;DR: hand it to an AI agent on the Mac
+
+There is exactly one prerequisite: **both machines have Tailscale installed and signed in to the same account** ([download](https://tailscale.com/download)).
+
+Copy everything below into the AI agent running on your Mac:
+
+```text
+Install https://github.com/JesseBa1/kbd-relay on this Mac and finish the whole setup:
+
+1. Install the Xcode Command Line Tools if missing: xcode-select --install
+2. Clone the repo locally and cd into mac/
+3. Run tailscale status and find the 100.x.y.z address of my Windows machine
+4. Run ./install-mac.sh <that address>
+5. If it reports a missing Accessibility permission: tell me exactly where to click,
+   wait for me to grant it, then run it once more
+6. Zip the 6 files in win/ and send them to that Windows machine with tailscale file cp
+   (use the device name shown by tailscale status)
+7. Report back: is the Mac side ready, and which folder did the files land in on Windows
+```
+
+When the agent is done, only three steps remain on Windows:
+**extract the zip → double-click `install-autostart.bat` → click Yes**.
+Then press `⌃⌥Space` on the Mac and you are running.
 
 ---
 
