@@ -5,7 +5,7 @@
 #   3) 写两个 LaunchAgent 并加载（登录自启 + 崩溃重启）
 #
 # 用法： ./install-mac.sh <Windows 的地址>
-#   例：  ./install-mac.sh 100.75.152.72
+#   例：  ./install-mac.sh 100.x.y.z
 set -euo pipefail
 cd "$(dirname "$0")"
 

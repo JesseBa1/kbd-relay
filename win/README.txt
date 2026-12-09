@@ -26,11 +26,11 @@
 
 在文件资源管理器地址栏粘贴 %LOCALAPPDATA%\KbdRelay 就能打开。
 
-日志里正常应该是：
+日志里正常应该是（IP 会换成你自己的）：
   === start (pid 1234) ===
-  local ip: 192.168.50.96
+  local ip: 192.168.1.10
   listening on udp/45789 (elevated)
-  connected: 192.168.50.63      ← Mac 连上来时出现
+  connected: 192.168.1.20       ← Mac 连上来时出现
 
 想临时看状态
 ------------

@@ -1,5 +1,7 @@
 # kbd-relay
 
+**中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português](README.pt-BR.md)
+
 用一台 **Mac 的键盘和触摸板**，直接操控局域网 / Tailscale 里的 **Windows 电脑**。
 
 Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell，双击一个 `.bat` 就能跑。
@@ -36,7 +38,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 | 项 | 要求 | 说明 |
 |---|---|---|
 | 操作系统 | **macOS 13 及以上** | 开发与验证环境：macOS **15.7.9** |
-| 芯片 | Intel / Apple Silicon 均可 | 验证机型：MacBook Pro 15,2（Intel）|
+| 芯片 | Intel / Apple Silicon 均可 | 验证机型：Intel Mac |
 | 编译工具 | **Xcode Command Line Tools** | 只有编译时需要。`xcode-select --install` 安装 |
 | 权限 ① | **辅助功能**（Accessibility） | 抓全局键盘事件必需，缺了会「能切换但打不出字」 |
 | 权限 ② | **本地网络**（macOS 15+） | 见下方「必读的坑」 |
@@ -46,7 +48,7 @@ Windows 那边不需要装任何软件 —— 只要系统自带的 PowerShell�
 
 | 项 | 要求 | 说明 |
 |---|---|---|
-| 操作系统 | **Windows 10 / 11** | 验证环境：Windows 11（ASUS ROG）|
+| 操作系统 | **Windows 10 / 11** | 验证环境：Windows 11 |
 | PowerShell | **5.1 及以上** | 系统自带，**不需要另外安装** |
 | 权限 | **管理员一次** | 只有创建计划任务时用一次，之后每次开机不再弹 UAC |
 | 端口 | **UDP 45789 入站** | 安装脚本会自动加防火墙规则 |

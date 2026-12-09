@@ -2,8 +2,8 @@
 //
 // 用法：
 //   ./kbdsend --check                检查辅助功能权限（会弹系统对话框）
-//   ./kbdsend --host 192.168.50.96   正常启动，⌃⌥Space 切换 接管/放回 本机
-//   ./kbdsend --selftest             只发包不抓键，验证 Windows 端是否收到
+//   ./kbdsend --host <ip>            正常启动，⌃⌥Space 切换 接管/放回 本机
+//   ./kbdsend --host <ip> --selftest 只发包不抓键，验证 Windows 端是否收到
 //
 // 设计目标是低延迟：事件回调里只做一次 sendto，无内存分配、无队列、无锁竞争。
 
@@ -15,7 +15,7 @@ import Darwin
 // MARK: - 配置
 
 struct Config {
-    var host = "192.168.50.96"
+    var host = ""              // 必需，由 --host 指定
     var port: UInt16 = 45789
     var cmdToCtrl = false      // 默认 ⌘ -> ⊞(Win)，⌥ -> Alt；打开后 ⌘ -> Ctrl
     var mouseScale = 1.0
@@ -444,10 +444,10 @@ func parseArgs() {
             print("""
             kbdsend — Mac 键盘/触摸板转发到 Windows
 
-              --host <ip>        目标 Windows IP（默认 192.168.50.96）
+              --host <ip>        目标 Windows 地址（必需，IP 或主机名）
               --port <n>         端口（默认 45789）
               --check            检查并申请辅助功能权限
-              --selftest         只发测试按键，验证 Windows 端
+              --selftest         只发测试按键，验证 Windows 端（需配合 --host）
               --cmd-to-ctrl      ⌘ 映射为 Ctrl（默认 ⌘ 映射为 Win 键）
               --mouse-scale <f>  鼠标灵敏度倍率（默认 1.0）
 
@@ -456,6 +456,12 @@ func parseArgs() {
             exit(0)
         default: break
         }
+    }
+
+    // 除 --check 外都必须知道目标地址
+    if mode != "check" && cfg.host.isEmpty {
+        fputs("缺少 --host：请指定 Windows 的地址，例如 --host 100.x.y.z\n", stderr)
+        exit(64)
     }
 
     switch mode {
