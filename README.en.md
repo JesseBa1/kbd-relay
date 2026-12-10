@@ -321,6 +321,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 | Games may not work | Anti-cheat protected games ignore `SendInput`; office work is unaffected |
 | IME state is independent | Switching Chinese input methods is up to Windows |
 | Single user session only | Lock screen and UAC elevation prompts receive no input |
+| Gestures are swallowed in takeover | Pinch, rotate and three-finger swipes reach neither the Mac nor Windows |
 
 ---
 

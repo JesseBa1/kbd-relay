@@ -323,6 +323,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 | 游戏可能失效 | 带反作弊的游戏会忽略 `SendInput`，办公场景不受影响 |
 | 输入法状态独立 | 中文输入法的切换归 Windows 自己管 |
 | 不跨用户会话 | 只管当前登录用户；UAC 提权弹窗、锁屏界面收不到输入 |
+| 接管期间手势被拦截 | 双指捏合、旋转、三指滑动既不传给 Mac，也不传给 Windows |
 
 ---
 

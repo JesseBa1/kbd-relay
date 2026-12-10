@@ -321,6 +321,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 | Jogos podem não funcionar | Jogos com anti-cheat ignoram `SendInput`; trabalho de escritório não é afetado |
 | Estado do IME é independente | Trocar de método de entrada (chinês) é responsabilidade do Windows |
 | Apenas uma sessão de usuário | Tela bloqueada e prompts de UAC não recebem entrada |
+| Gestos bloqueados durante a tomada | Pinça, rotação e deslize com três dedos não vão nem para o Mac nem para o Windows |
 
 ---
 

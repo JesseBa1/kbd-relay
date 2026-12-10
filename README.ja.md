@@ -320,6 +320,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.kbdsend.plist 
 | ゲームでは動かない場合あり | アンチチート付きゲームは `SendInput` を無視します。事務作業には影響なし |
 | IME の状態は独立 | 中国語入力の切り替えは Windows 側の操作 |
 | 単一ユーザーセッションのみ | ロック画面や UAC 昇格ダイアログには入力できません |
+| 引き継ぎ中はジェスチャーを無効化 | ピンチ・回転・3 本指スワイプは Mac にも Windows にも送られません |
 
 ---
 

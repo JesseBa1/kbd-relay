@@ -215,6 +215,12 @@ final class Relay {
             return pass
         }
 
+        // 手势事件（双指捏合 / 旋转 / 三指滑动）：type 29
+        // 接管期间必须吞掉，否则 macOS 会拿捏合去缩放当前窗口
+        if type.rawValue == 29 {
+            return active ? nil : pass
+        }
+
         switch type {
         case .keyDown, .keyUp:
             let kc = event.getIntegerValueField(.keyboardEventKeycode)
@@ -498,7 +504,8 @@ var mask: CGEventMask = 0
 for t in [CGEventType.keyDown, .keyUp, .flagsChanged,
           .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged,
           .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
-          .otherMouseDown, .otherMouseUp, .scrollWheel] {
+          .otherMouseDown, .otherMouseUp, .scrollWheel,
+          CGEventType(rawValue: 29)!] {
     mask |= CGEventMask(1) << CGEventMask(t.rawValue)
 }
 
